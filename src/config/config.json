@@ -1,3 +1,6 @@
 {
-  "OutputFolder": "C:\\Tmp"
+  "OutputFolder": {
+    "default": "C:\\Tmp",
+    "description": "Folder where exported JSON files are written"
+  }
 }

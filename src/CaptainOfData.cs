@@ -19,11 +19,12 @@ namespace CaptainOfData
 		public Option<IConfig> ModConfig => Option.None;
 
 		public ModManifest Manifest => manifest;
-		public ModJsonConfig JsonConfig => new ModJsonConfig(this);
+		public ModJsonConfig JsonConfig { get; }
 
 		public CaptainOfDataMod(ModManifest modManifest)
 		{
 			manifest = modManifest;
+			JsonConfig = new ModJsonConfig(this);
 		}
 
 		public void MigrateJsonConfig(VersionSlim savedVersion, Dict<string, object> savedValues)
@@ -48,7 +49,7 @@ namespace CaptainOfData
 
 		public void Initialize(DependencyResolver resolver, bool gameWasLoaded)
 		{
-			ApplicationConfig config = ApplicationConfigSerializer.LoadSettings();
+			ApplicationConfig config = ApplicationConfig.FromJsonConfig(JsonConfig);
 			Log.Info("CaptainOfDataMod loaded");
 
 			List<DataExtractor> extractors = new List<DataExtractor>();
