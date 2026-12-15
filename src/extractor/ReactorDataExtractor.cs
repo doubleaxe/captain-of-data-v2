@@ -18,8 +18,6 @@ namespace CaptainOfData
 		private void ExtractReactor(NuclearReactorProto machine)
 		{
 			ExtractImage(machine.Id.ToString(), _assetsDb.GetSharedTexture(machine.IconPath));
-			DumpObject(machine.Id.ToString(), machine);
-
 			ReactorData machineData = new ReactorData(machine);
 			_jsonSerializer.Serialize(_jsonWriter, machineData);
 

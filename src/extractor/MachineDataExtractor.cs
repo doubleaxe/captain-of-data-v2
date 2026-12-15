@@ -18,8 +18,6 @@ namespace CaptainOfData
 		private void ExtractMachine(MachineProto machine)
 		{
 			ExtractImage(machine.Id.ToString(), _assetsDb.GetSharedTexture(machine.IconPath));
-			DumpObject(machine.Id.ToString(), machine);
-
 			MachineData machineData = new MachineData(machine);
 			_jsonSerializer.Serialize(_jsonWriter, machineData);
 

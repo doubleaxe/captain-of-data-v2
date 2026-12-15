@@ -1,6 +1,5 @@
 using Mafi;
-using Mafi.Base;
-using Mafi.Core;
+using Mafi.Collections;
 using Mafi.Core.Game;
 using Mafi.Core.Mods;
 using Mafi.Core.Prototypes;
@@ -12,13 +11,26 @@ namespace CaptainOfData
 
 	public sealed class CaptainOfDataMod : IMod
 	{
+		private ModManifest manifest;
 
 		public string Name => "CaptainOfData";
 		public int Version => 2;
 		public bool IsUiOnly => false;
 		public Option<IConfig> ModConfig => Option.None;
 
-		public CaptainOfDataMod(CoreMod coreMod, BaseMod baseMod)
+		public ModManifest Manifest => manifest;
+		public ModJsonConfig JsonConfig => new ModJsonConfig(this);
+
+		public CaptainOfDataMod(ModManifest modManifest)
+		{
+			manifest = modManifest;
+		}
+
+		public void MigrateJsonConfig(VersionSlim savedVersion, Dict<string, object> savedValues)
+		{
+		}
+
+		public void Dispose()
 		{
 		}
 

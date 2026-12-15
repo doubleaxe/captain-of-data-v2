@@ -19,7 +19,6 @@ namespace CaptainOfData
 				_jsonWriter.WriteValue(product.Id.ToString());
 
 				ExtractImage(product.Id.ToString(), _assetsDb.GetSharedTexture(product.IconPath));
-				DumpObject(product.Id.ToString(), product);
 			}
 			_jsonWriter.WriteEndArray();
 		}
