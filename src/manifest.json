@@ -5,12 +5,12 @@
   "description_short": "",
   "description_long": "",
   "authors": [ "doubleaxe" ],
-  "primary_dlls": [ "CaptainOfData.dll", "Newtonsoft.Json.dll" ],
+  "primary_dlls": [ "Newtonsoft.Json.dll", "CaptainOfData.dll" ],
   "min_game_version": "0.8.0",
   "max_verified_game_version": "0.8.8",
   "mod_dependencies": [],
   "optional_mod_dependencies": [],
   "incompatible_mods": [],
   "non_locking_dll_load": true,
-  "can_add_to_saved_game": true
+  "can_add_to_saved_game": false
 }
