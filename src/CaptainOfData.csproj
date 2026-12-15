@@ -10,8 +10,8 @@
     <Version>2.0.0</Version>
     <Authors>doubleaxe</Authors>
     <Company />
-    <PackageProjectUrl>https://github.com/doubleaxe/captain-of-data</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/doubleaxe/captain-of-data</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/doubleaxe/captain-of-data-v2</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/doubleaxe/captain-of-data-v2</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 

@@ -7,24 +7,14 @@ using System.Reflection;
 
 namespace CaptainOfData
 {
-	internal enum DebugDumpType
-	{
-		json,
-		txt
-	}
-
 	internal class ApplicationConfig
 	{
 		public string OutputFolder { get; set; }
-		public DebugDumpType? DebugDump { get; set; }
-		public int DebugDumpMaxDepth { get; set; }
 
 		public static ApplicationConfig DefaultConfig()
 		{
 			ApplicationConfig defaultConfig = new ApplicationConfig();
 			defaultConfig.OutputFolder = @"C:\Tmp";
-			defaultConfig.DebugDump = null;
-			defaultConfig.DebugDumpMaxDepth = 5;
 			return defaultConfig;
 		}
 	}

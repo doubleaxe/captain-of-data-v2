@@ -1,5 +1,4 @@
 
-using CaptainOfData.Dump;
 using CaptainOfData.Json;
 using Mafi;
 using Mafi.Core.Prototypes;
@@ -25,7 +24,6 @@ namespace CaptainOfData
 		protected JsonSerializer _jsonSerializer;
 
 		private StreamWriter _dumpWriter;
-		private ObjectDumper _objectDumper;
 		private readonly string _imagesPath;
 		private bool _imagesPathCreated = false;
 
@@ -55,21 +53,6 @@ namespace CaptainOfData
 			};
 			this._jsonSerializer = JsonSerializer.Create(jsonSerializerSettings);
 
-			if (settings.DebugDump != null)
-			{
-				this._dumpWriter = new StreamWriter(Path.Combine(settings.OutputFolder, baseFileName + "-dump.txt"));
-				this._dumpWriter.NewLine = "\n";
-
-				switch (settings.DebugDump)
-				{
-					case DebugDumpType.json:
-						_objectDumper = new ObjectDumperJson(_dumpWriter, settings.DebugDumpMaxDepth);
-						break;
-					case DebugDumpType.txt:
-						_objectDumper = new ObjectDumperTxt(_dumpWriter, settings.DebugDumpMaxDepth);
-						break;
-				}
-			}
 			_imagesPath = Path.Combine(settings.OutputFolder, baseFileName + "-images");
 		}
 
@@ -86,14 +69,6 @@ namespace CaptainOfData
 			}
 			_jsonWriter.WriteEndArray();
 			_jsonWriter.WriteEndObject();
-		}
-
-		protected void DumpObject(string name, object element)
-		{
-			if (_objectDumper != null)
-			{
-				_objectDumper.DumpObject(name, element);
-			}
 		}
 
 		protected void ExtractImage(string name, Texture2D image)
@@ -154,11 +129,6 @@ namespace CaptainOfData
 				_fileWriter.Close();
 				_fileWriter.Dispose();
 				_fileWriter = null;
-			}
-			if (_objectDumper != null)
-			{
-				_objectDumper.Dispose();
-				_objectDumper = null;
 			}
 			if (_dumpWriter != null)
 			{
