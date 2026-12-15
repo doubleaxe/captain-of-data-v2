@@ -76,20 +76,25 @@ namespace CaptainOfData.Exctractor.Mappers
 		public int ElectricityGenerated;
 		public int ComputingConsumed;
 		public int ComputingGenerated;
+		public readonly string PrevTier;
+		public readonly string NextTier;
 		public readonly RecipeData[] Recipes = new RecipeData[0];
 
-		public MachineData(MachineProto machine) : this(machine, machine.Recipes.AsEnumerable().Cast<IRecipeForUi>())
+		public MachineData(MachineProto machine) : this(machine, machine.TierData, machine.Recipes.AsEnumerable().Cast<IRecipeForUi>())
 		{
 			ElectricityGenerated = machine.ElectricityConsumed.Value;
 			ComputingConsumed = machine.ComputingConsumed.Value;
 		}
 
-		public MachineData(LayoutEntityProto machine, IEnumerable<IRecipeForUi> machineRecipes)
+		public MachineData(LayoutEntityProto machine, ITierData tierData, IEnumerable<IRecipeForUi> machineRecipes)
 		{
 			Id = machine.Id.ToString();
 			Name = machine.Strings;
 			Workers = machine.Costs.Workers;
 			MaintenanceCost = new ProductQuantityFloatData(machine.Costs.Maintenance);
+
+			PrevTier = tierData.PreviousTierIndirect.ValueOrNull?.Id.Value;
+			NextTier = tierData.NextTierIndirect.ValueOrNull?.Id.Value;
 
 			if (machineRecipes != null)
 			{
@@ -132,6 +137,22 @@ namespace CaptainOfData.Exctractor.Mappers
 		}
 	}
 
+	internal class ReactorFuelData
+	{
+		public readonly string FuelIn;
+		public readonly string SpentFuelOut;
+		public readonly int DurationTicks;
+		public readonly Fix32 Duration;
+
+		public ReactorFuelData(NuclearReactorProto.FuelData data)
+		{
+			FuelIn = data.FuelInProto.Id.ToString();
+			SpentFuelOut = data.SpentFuelOutProto.Id.ToString();
+			DurationTicks = data.Duration.Ticks;
+			Duration = data.Duration.Seconds;
+		}
+	}
+
 	internal class ReactorData : MachineData
 	{
 		public readonly int MaxPowerLevel;
@@ -141,11 +162,12 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly Fix32 Duration;
 		public readonly Fix32 FuelCapacity;
 		public readonly Fix32 MinFuelToOperate;
+		public readonly ReactorFuelData[] FuelPairs;
 		public readonly string CoolantIn;
 		public readonly string CoolantOut;
 		public readonly ReactorEnrichmentData Enrichment;
 
-		public ReactorData(NuclearReactorProto machine) : base(machine, machine.Recipes.AsEnumerable())
+		public ReactorData(NuclearReactorProto machine) : base(machine, machine.TierData, machine.Recipes.AsEnumerable())
 		{
 			ComputingConsumed = machine.ComputingConsumed.Value;
 			MaxPowerLevel = machine.MaxPowerLevel;
@@ -155,6 +177,7 @@ namespace CaptainOfData.Exctractor.Mappers
 			Duration = machine.ProcessDuration.Seconds;
 			FuelCapacity = machine.FuelCapacity.Value;
 			MinFuelToOperate = machine.MinFuelToOperate.Value;
+			FuelPairs = machine.FuelPairs.AsEnumerable().Select((d, index) => new ReactorFuelData(d)).ToArray();
 			CoolantIn = machine.CoolantIn.Id.ToString();
 			CoolantOut = machine.CoolantOut.Id.ToString();
 

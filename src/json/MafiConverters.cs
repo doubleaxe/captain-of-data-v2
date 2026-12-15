@@ -19,11 +19,27 @@ namespace CaptainOfData.Json
 		}
 	}
 
+	internal class Fix64Converter : WriteConverter<Fix64>
+	{
+		public override void WriteJson(JsonWriter writer, Fix64 value, JsonSerializer serializer)
+		{
+			Fix64 number = value;
+			if (number.IsInteger)
+			{
+				writer.WriteValue(number.IntegerPart);
+			}
+			else
+			{
+				writer.WriteValue(number.ToDouble());
+			}
+		}
+	}
+
 	internal class PercentConverter : WriteConverter<Percent>
 	{
 		public override void WriteJson(JsonWriter writer, Percent value, JsonSerializer serializer)
 		{
-			writer.WriteValue(value.RawValue);
+			writer.WriteValue(value.ToDouble());
 		}
 	}
 
