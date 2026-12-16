@@ -71,6 +71,20 @@ namespace CaptainOfData
 			_jsonWriter.WriteEndObject();
 		}
 
+		protected void ExtractImage(string name, string assetPath)
+		{
+			if (string.IsNullOrEmpty(assetPath))
+			{
+				return;
+			}
+			if (!_assetsDb.TryGetSharedAsset<Texture2D>(assetPath, out Texture2D image, true))
+			{
+				Log.Warning($"{GetType().Name}: Image asset not found, skipping: {assetPath}");
+				return;
+			}
+			ExtractImage(name, image);
+		}
+
 		protected void ExtractImage(string name, Texture2D image)
 		{
 			byte[] bytes;

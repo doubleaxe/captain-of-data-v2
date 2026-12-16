@@ -58,6 +58,10 @@ namespace CaptainOfData.Exctractor.Mappers
 			{
 				Name = ((RecipeProto)recipe).Strings;
 			}
+			else if (recipe.SourceRecipe.ValueOrNull != null)
+			{
+				Name = recipe.SourceRecipe.ValueOrNull.Strings;
+			}
 			DurationTicks = recipe.Duration.Ticks;
 			Duration = recipe.Duration.Seconds;
 
@@ -80,7 +84,7 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly string NextTier;
 		public readonly RecipeData[] Recipes = new RecipeData[0];
 
-		public MachineData(MachineProto machine) : this(machine, machine.TierData, machine.Recipes.AsEnumerable().Cast<IRecipeForUi>())
+		public MachineData(MachineProto machine) : this(machine, machine.TierData, machine.RecipesForUi.AsEnumerable())
 		{
 			ElectricityGenerated = machine.ElectricityConsumed.Value;
 			ComputingConsumed = machine.ComputingConsumed.Value;
