@@ -3,6 +3,7 @@ using Mafi.Collections;
 using Mafi.Core.Game;
 using Mafi.Core.Mods;
 using Mafi.Core.Prototypes;
+using Mafi.Unity.UiToolkit;
 using System;
 using System.Collections.Generic;
 
@@ -70,6 +71,16 @@ namespace CaptainOfData
 						Log.Error($"{extractor.GetType().Name}: {e.Message}\n{e.StackTrace}");
 					}
 				}
+			}
+
+			try
+			{
+				UiRoot uiRoot = resolver.Resolve<UiRoot>();
+				uiRoot.Schedule.Execute(() => new ExportDoneDialog().Open(uiRoot));
+			}
+			catch (Exception e)
+			{
+				Log.Error($"CaptainOfData dialog: {e.Message}\n{e.StackTrace}");
 			}
 		}
 

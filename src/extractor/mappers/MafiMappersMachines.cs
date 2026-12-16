@@ -1,4 +1,6 @@
 using Mafi;
+using Mafi.Base.Prototypes.Machines;
+using Mafi.Base.Prototypes.Machines.PowerGenerators;
 using Mafi.Core;
 using Mafi.Core.Entities.Static.Layout;
 using Mafi.Core.Factory.Machines;
@@ -51,7 +53,7 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly ProductQuantityData[] Inputs = new ProductQuantityData[0];
 		public readonly ProductQuantityData[] Outputs = new ProductQuantityData[0];
 
-		public RecipeData(IRecipeForUi recipe)
+		public RecipeData(IRecipeForUi recipe, Proto.Str fallbackName)
 		{
 			Id = recipe.Id.ToString();
 			if (recipe is RecipeProto)
@@ -61,6 +63,10 @@ namespace CaptainOfData.Exctractor.Mappers
 			else if (recipe.SourceRecipe.ValueOrNull != null)
 			{
 				Name = recipe.SourceRecipe.ValueOrNull.Strings;
+			}
+			else
+			{
+				Name = fallbackName;
 			}
 			DurationTicks = recipe.Duration.Ticks;
 			Duration = recipe.Duration.Seconds;
@@ -75,6 +81,7 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly string Id;
 		public readonly Proto.Str Name;
 		public readonly int Workers;
+		public readonly ProductQuantityData[] ConstructionCost = new ProductQuantityData[0];
 		public readonly ProductQuantityFloatData MaintenanceCost;
 		public int ElectricityConsumed;
 		public int ElectricityGenerated;
@@ -86,8 +93,31 @@ namespace CaptainOfData.Exctractor.Mappers
 
 		public MachineData(MachineProto machine) : this(machine, machine.TierData, machine.RecipesForUi.AsEnumerable())
 		{
-			ElectricityGenerated = machine.ElectricityConsumed.Value;
+			ElectricityConsumed = machine.ElectricityConsumed.Value;
 			ComputingConsumed = machine.ComputingConsumed.Value;
+		}
+
+		public MachineData(ElectricityGeneratorFromMechPowerProto generator) : this(generator, generator.TierData, new IRecipeForUi[] { generator })
+		{
+			ElectricityGenerated = generator.OutputElectricity.Value;
+		}
+
+		public MachineData(ElectricityGeneratorFromProductProto generator) : this(generator, generator.TierData, new IRecipeForUi[] { generator })
+		{
+			ElectricityGenerated = generator.OutputElectricity.Value;
+		}
+
+		public MachineData(MechPowerGeneratorFromProductProto generator) : this(generator, generator.TierData, new IRecipeForUi[] { generator })
+		{
+		}
+
+		public MachineData(SolarElectricityGeneratorProto generator) : this(generator, generator.TierData, null)
+		{
+			ElectricityGenerated = generator.OutputElectricity.Value;
+		}
+
+		public MachineData(FlyWheelEntityProto generator) : this(generator, generator.TierData, null)
+		{
 		}
 
 		public MachineData(LayoutEntityProto machine, ITierData tierData, IEnumerable<IRecipeForUi> machineRecipes)
@@ -95,6 +125,7 @@ namespace CaptainOfData.Exctractor.Mappers
 			Id = machine.Id.ToString();
 			Name = machine.Strings;
 			Workers = machine.Costs.Workers;
+			ConstructionCost = machine.Costs.BaseConstructionCost.Products.ToLyst().Select(p => new ProductQuantityData(p)).ToArray();
 			MaintenanceCost = new ProductQuantityFloatData(machine.Costs.Maintenance);
 
 			PrevTier = tierData.PreviousTierIndirect.ValueOrNull?.Id.Value;
@@ -102,7 +133,7 @@ namespace CaptainOfData.Exctractor.Mappers
 
 			if (machineRecipes != null)
 			{
-				Recipes = machineRecipes.Select((r, index) => new RecipeData(r)).ToArray();
+				Recipes = machineRecipes.Select((r, index) => new RecipeData(r, machine.Strings)).ToArray();
 			}
 		}
 	}
