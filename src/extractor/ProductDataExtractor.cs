@@ -1,3 +1,4 @@
+using CaptainOfData.Exctractor.Mappers;
 using Mafi;
 using Mafi.Core.Products;
 using System.Collections.Generic;
@@ -16,7 +17,7 @@ namespace CaptainOfData
 			_jsonWriter.WriteStartArray();
 			foreach (ProductProto product in products)
 			{
-				_jsonWriter.WriteValue(product.Id.ToString());
+				_jsonSerializer.Serialize(_jsonWriter, new ProductData(product));
 
 				ExtractImage(product.Id.ToString(), product.IconPath);
 			}

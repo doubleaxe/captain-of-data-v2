@@ -2,7 +2,10 @@ using Mafi;
 using Mafi.Base.Prototypes.Machines;
 using Mafi.Base.Prototypes.Machines.PowerGenerators;
 using Mafi.Core;
+using Mafi.Core.Buildings.RainwaterHarvesters;
+using Mafi.Core.Buildings.Waste;
 using Mafi.Core.Entities.Static.Layout;
+using Mafi.Core.Factory.Datacenters;
 using Mafi.Core.Factory.Machines;
 using Mafi.Core.Factory.NuclearReactors;
 using Mafi.Core.Factory.Recipes;
@@ -128,8 +131,8 @@ namespace CaptainOfData.Exctractor.Mappers
 			ConstructionCost = machine.Costs.BaseConstructionCost.Products.ToLyst().Select(p => new ProductQuantityData(p)).ToArray();
 			MaintenanceCost = new ProductQuantityFloatData(machine.Costs.Maintenance);
 
-			PrevTier = tierData.PreviousTierIndirect.ValueOrNull?.Id.Value;
-			NextTier = tierData.NextTierIndirect.ValueOrNull?.Id.Value;
+			PrevTier = tierData?.PreviousTierIndirect.ValueOrNull?.Id.Value;
+			NextTier = tierData?.NextTierIndirect.ValueOrNull?.Id.Value;
 
 			if (machineRecipes != null)
 			{
@@ -221,6 +224,85 @@ namespace CaptainOfData.Exctractor.Mappers
 			{
 				Enrichment = new ReactorEnrichmentData(enrichmentData);
 			}
+		}
+	}
+
+	internal class WasteSortingPlantData : MachineData
+	{
+		public readonly ProductQuantityData[] SupportedInputs;
+		public readonly int InputBuffersCapacity;
+		public readonly int OutputBuffersCapacity;
+		public readonly int DurationTicks;
+		public readonly Fix32 Duration;
+
+		public WasteSortingPlantData(WasteSortingPlantProto machine) : base(machine, machine.TierData, machine.Recipes.AsEnumerable())
+		{
+			ElectricityConsumed = machine.ElectricityConsumed.Value;
+			SupportedInputs = machine.SupportedInputs.AsEnumerable().Select(p => new ProductQuantityData(p)).ToArray();
+			InputBuffersCapacity = machine.InputBuffersCapacity.Value;
+			OutputBuffersCapacity = machine.OutputBuffersCapacity.Value;
+			DurationTicks = machine.Duration.Ticks;
+			Duration = machine.Duration.Seconds;
+		}
+	}
+
+	internal class RainwaterHarvesterData : MachineData
+	{
+		public readonly string WaterProto;
+		public readonly int Capacity;
+		public readonly Fix32 WaterCollectedPerDay;
+
+		public RainwaterHarvesterData(RainwaterHarvesterProto machine) : base(machine, null, new IRecipeForUi[] { machine.Recipe })
+		{
+			WaterProto = machine.WaterProto.Id.ToString();
+			Capacity = machine.Capacity.Value;
+			WaterCollectedPerDay = machine.WaterCollectedPerDay.Value;
+		}
+	}
+
+	internal class DataCenterData : MachineData
+	{
+		public readonly int RacksCapacity;
+		public readonly string CoolantIn;
+		public readonly string CoolantOut;
+		public readonly int CoolantCapacity;
+		public readonly string CoolantInPorts;
+		public readonly string CoolantOutPorts;
+
+		public DataCenterData(DataCenterProto machine) : base(machine, null, new IRecipeForUi[] { machine.Recipe })
+		{
+			RacksCapacity = machine.RacksCapacity;
+			CoolantIn = machine.CoolantIn.Id.ToString();
+			CoolantOut = machine.CoolantOut.Id.ToString();
+			CoolantCapacity = machine.CoolantCapacity.Value;
+			CoolantInPorts = new string(machine.CoolantInPorts.AsEnumerable().ToArray());
+			CoolantOutPorts = new string(machine.CoolantOutPorts.AsEnumerable().ToArray());
+		}
+	}
+
+	internal class ServerRackData
+	{
+		public readonly string Id;
+		public readonly Proto.Str Name;
+		public readonly int ConsumedPowerPerTick;
+		public readonly int CreatedComputingPerTick;
+		public readonly ProductQuantityData ProductToAddThis;
+		public readonly ProductQuantityData ProductToRemoveThis;
+		public readonly Fix32 CoolantInPerMonth;
+		public readonly Fix32 CoolantOutPerMonth;
+		public readonly Fix32 Maintenance;
+
+		public ServerRackData(ServerRackProto machine)
+		{
+			Id = machine.Id.ToString();
+			Name = machine.Strings;
+			ConsumedPowerPerTick = machine.ConsumedPowerPerTick.Value;
+			CreatedComputingPerTick = machine.CreatedComputingPerTick.Value;
+			ProductToAddThis = new ProductQuantityData(machine.ProductToAddThis);
+			ProductToRemoveThis = new ProductQuantityData(machine.ProductToRemoveThis);
+			CoolantInPerMonth = machine.CoolantInPerMonth.Value;
+			CoolantOutPerMonth = machine.CoolantOutPerMonth.Value;
+			Maintenance = machine.Maintenance.Value;
 		}
 	}
 }

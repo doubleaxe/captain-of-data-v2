@@ -1,7 +1,10 @@
 using CaptainOfData.Exctractor.Mappers;
 using Mafi;
 using Mafi.Core.Buildings.Farms;
+using Mafi.Core.Buildings.RainwaterHarvesters;
 using Mafi.Core.Buildings.ResearchLab;
+using Mafi.Core.Buildings.Waste;
+using Mafi.Core.Factory.Datacenters;
 using Mafi.Core.Factory.NuclearReactors;
 using System;
 using System.Collections.Generic;
@@ -22,6 +25,9 @@ namespace CaptainOfData
 			WriteSection("animal_farm", _protosDb.All<AnimalFarmProto>(), ExtractAnimalFarm);
 			WriteSection("reactor", _protosDb.All<NuclearReactorProto>(), ExtractReactor);
 			WriteSection("research_lab", _protosDb.All<ResearchLabProto>(), ExtractResearchLab);
+			WriteSection("waste_sorting_plant", _protosDb.All<WasteSortingPlantProto>(), ExtractWasteSortingPlant);
+			WriteSection("rainwater_harvester", _protosDb.All<RainwaterHarvesterProto>(), ExtractRainwaterHarvester);
+			WriteSection("data_center", _protosDb.All<DataCenterProto>(), ExtractDataCenter);
 
 			_jsonWriter.WriteEndObject();
 		}
@@ -59,6 +65,24 @@ namespace CaptainOfData
 		{
 			ExtractImage(lab.Id.ToString(), lab.IconPath);
 			_jsonSerializer.Serialize(_jsonWriter, new ResearchLabData(lab));
+		}
+
+		private void ExtractWasteSortingPlant(WasteSortingPlantProto plant)
+		{
+			ExtractImage(plant.Id.ToString(), plant.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new WasteSortingPlantData(plant));
+		}
+
+		private void ExtractRainwaterHarvester(RainwaterHarvesterProto harvester)
+		{
+			ExtractImage(harvester.Id.ToString(), harvester.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new RainwaterHarvesterData(harvester));
+		}
+
+		private void ExtractDataCenter(DataCenterProto dataCenter)
+		{
+			ExtractImage(dataCenter.Id.ToString(), dataCenter.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new DataCenterData(dataCenter));
 		}
 	}
 }
