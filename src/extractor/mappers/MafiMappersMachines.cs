@@ -86,7 +86,7 @@ namespace CaptainOfData.Exctractor.Mappers
 		public int ElectricityConsumed;
 		public int ElectricityGenerated;
 		public int ComputingConsumed;
-		public int ComputingGenerated;
+		public int ComputingGenerated = 0;
 		public readonly string PrevTier;
 		public readonly string NextTier;
 		public readonly RecipeData[] Recipes = new RecipeData[0];

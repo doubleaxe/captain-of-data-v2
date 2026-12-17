@@ -2,6 +2,7 @@ using Mafi;
 using Mafi.Core;
 using Mafi.Core.Buildings.Farms;
 using Mafi.Core.Factory.Recipes;
+using Mafi.Core.Products;
 using Mafi.Core.Prototypes;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,14 +36,13 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly bool PlantByDefault;
 		public readonly bool IsEmptyCrop;
 
-		public CropData(CropProto crop, FarmProto farm)
+		public CropData(CropProto crop)
 		{
 			Id = crop.Id.ToString();
 			Name = crop.Strings;
-			ProductQuantity produced = crop.GetProductProduced(farm);
-			ProductProduced = produced.IsEmpty ? null : new ProductQuantityData(produced);
-			ConsumedWaterPerDay = crop.GetConsumedWaterPerDay(farm).Value;
-			ConsumedFertilityPerDay = crop.GetConsumedFertilityPerDay(farm);
+			ProductProduced = crop.ProductProduced.IsEmpty ? null : new ProductQuantityData(crop.ProductProduced);
+			ConsumedWaterPerDay = crop.ConsumedWaterPerDay.Value;
+			ConsumedFertilityPerDay = crop.ConsumedFertilityPerDay;
 			MinFertilityToStartGrowth = crop.MinFertilityToStartGrowth;
 			DaysToGrow = crop.DaysToGrow;
 			MonthsToGrow = crop.MonthsToGrow;
@@ -50,6 +50,22 @@ namespace CaptainOfData.Exctractor.Mappers
 			RequiresGreenhouse = crop.RequiresGreenhouse;
 			PlantByDefault = crop.PlantByDefault;
 			IsEmptyCrop = crop.IsEmptyCrop;
+		}
+	}
+
+	internal class FertilizerData
+	{
+		public readonly string Id;
+		public readonly Proto.Str Name;
+		public readonly Percent FertilityPerQuantity;
+		public readonly Percent MaxFertility;
+
+		public FertilizerData(ProductProto fertilizer, FertilizerProductParam fertilizerParam)
+		{
+			Id = fertilizer.Id.ToString();
+			Name = fertilizer.Strings;
+			FertilityPerQuantity = fertilizerParam.FertilityPerQuantity;
+			MaxFertility = fertilizerParam.MaxFertility;
 		}
 	}
 
@@ -62,9 +78,8 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly bool HasIrrigationAndFertilizerSupport;
 		public readonly bool IsGreenhouse;
 		public readonly Fix32 WaterEvaporationPerDay;
-		public readonly CropData[] Crops = new CropData[0];
 
-		public FarmData(FarmProto farm, IEnumerable<CropProto> crops) : base(farm, farm.TierData, farm.Recipes.AsEnumerable())
+		public FarmData(FarmProto farm) : base(farm, farm.TierData, new IRecipeForUi[0])
 		{
 			WaterCollectedPerDay = new PartialProductQuantityData(farm.WaterCollectedPerDay);
 			FertilityReplenishPerDay = farm.FertilityReplenishPerDay;
@@ -73,10 +88,6 @@ namespace CaptainOfData.Exctractor.Mappers
 			HasIrrigationAndFertilizerSupport = farm.HasIrrigationAndFertilizerSupport;
 			IsGreenhouse = farm.IsGreenhouse;
 			WaterEvaporationPerDay = farm.WaterEvaporationPerDay.Value;
-			Crops = crops
-				.Where(crop => farm.IsGreenhouse || !crop.RequiresGreenhouse)
-				.Select(crop => new CropData(crop, farm))
-				.ToArray();
 		}
 	}
 

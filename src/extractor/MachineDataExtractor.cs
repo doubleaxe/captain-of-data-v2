@@ -10,7 +10,7 @@ namespace CaptainOfData
 {
 	internal class MachineDataExtractor : DataExtractor
 	{
-		public MachineDataExtractor(DependencyResolver resolver, ApplicationConfig settings) : base(resolver, settings, "machines_and_buildings")
+		public MachineDataExtractor(DependencyResolver resolver, ApplicationConfig settings) : base(resolver, settings, "factory_basic")
 		{
 		}
 

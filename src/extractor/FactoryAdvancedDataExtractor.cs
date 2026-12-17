@@ -1,0 +1,64 @@
+using CaptainOfData.Exctractor.Mappers;
+using Mafi;
+using Mafi.Core.Buildings.Farms;
+using Mafi.Core.Buildings.ResearchLab;
+using Mafi.Core.Factory.NuclearReactors;
+using System;
+using System.Collections.Generic;
+
+namespace CaptainOfData
+{
+	internal class FactoryAdvancedDataExtractor : DataExtractor
+	{
+		public FactoryAdvancedDataExtractor(DependencyResolver resolver, ApplicationConfig settings) : base(resolver, settings, "factory_advanced")
+		{
+		}
+
+		public override void ExtractData()
+		{
+			_jsonWriter.WriteStartObject();
+
+			WriteSection("farm", _protosDb.All<FarmProto>(), ExtractFarm);
+			WriteSection("animal_farm", _protosDb.All<AnimalFarmProto>(), ExtractAnimalFarm);
+			WriteSection("reactor", _protosDb.All<NuclearReactorProto>(), ExtractReactor);
+			WriteSection("research_lab", _protosDb.All<ResearchLabProto>(), ExtractResearchLab);
+
+			_jsonWriter.WriteEndObject();
+		}
+
+		private void WriteSection<T>(string key, IEnumerable<T> enumerable, Action<T> extractor)
+		{
+			_jsonWriter.WritePropertyName(key);
+			_jsonWriter.WriteStartArray();
+			foreach (T obj in enumerable)
+			{
+				extractor(obj);
+			}
+			_jsonWriter.WriteEndArray();
+		}
+
+		private void ExtractFarm(FarmProto farm)
+		{
+			ExtractImage(farm.Id.ToString(), farm.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new FarmData(farm));
+		}
+
+		private void ExtractAnimalFarm(AnimalFarmProto farm)
+		{
+			ExtractImage(farm.Id.ToString(), farm.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new AnimalFarmData(farm));
+		}
+
+		private void ExtractReactor(NuclearReactorProto reactor)
+		{
+			ExtractImage(reactor.Id.ToString(), reactor.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new ReactorData(reactor));
+		}
+
+		private void ExtractResearchLab(ResearchLabProto lab)
+		{
+			ExtractImage(lab.Id.ToString(), lab.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new ResearchLabData(lab));
+		}
+	}
+}

@@ -56,10 +56,8 @@ namespace CaptainOfData
 			List<DataExtractor> extractors = new List<DataExtractor>();
 			extractors.Add(new ProductDataExtractor(resolver, config));
 			extractors.Add(new MachineDataExtractor(resolver, config));
-			extractors.Add(new ReactorDataExtractor(resolver, config));
-			extractors.Add(new FarmDataExtractor(resolver, config));
-			extractors.Add(new AnimalFarmDataExtractor(resolver, config));
-			extractors.Add(new ResearchLabDataExtractor(resolver, config));
+			extractors.Add(new FactoryAdvancedDataExtractor(resolver, config));
+			extractors.Add(new FarmItemDataExtractor(resolver, config));
 
 			foreach (DataExtractor extractor in extractors)
 			{

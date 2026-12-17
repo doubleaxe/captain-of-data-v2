@@ -6,7 +6,7 @@ namespace CaptainOfData
 {
 	internal class ProductDataExtractor : DataExtractor
 	{
-		public ProductDataExtractor(DependencyResolver resolver, ApplicationConfig settings) : base(resolver, settings, "products")
+		public ProductDataExtractor(DependencyResolver resolver, ApplicationConfig settings) : base(resolver, settings, "product")
 		{
 		}
 

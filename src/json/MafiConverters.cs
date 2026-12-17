@@ -1,5 +1,6 @@
 using Mafi;
 using Newtonsoft.Json;
+using System;
 
 namespace CaptainOfData.Json
 {
@@ -14,7 +15,8 @@ namespace CaptainOfData.Json
 			}
 			else
 			{
-				writer.WriteValue(number.ToDouble());
+				double rounded = Math.Round(number.ToDouble(), 3);
+				writer.WriteValue(rounded == 0 ? 0 : rounded);
 			}
 		}
 	}
