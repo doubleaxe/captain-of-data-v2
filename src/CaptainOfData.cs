@@ -60,8 +60,7 @@ namespace CaptainOfData
 				extractors.Add(new ProductDataExtractor(resolver, config));
 				extractors.Add(new MachineDataExtractor(resolver, config));
 				extractors.Add(new FactoryAdvancedDataExtractor(resolver, config));
-				extractors.Add(new FarmItemDataExtractor(resolver, config));
-				extractors.Add(new DatacenterItemDataExtractor(resolver, config));
+				extractors.Add(new FactoryAdvancedItemDataExtractor(resolver, config));
 				extractors.Add(new ContractDataExtractor(resolver, config));
 				extractors.Add(new TransportDataExtractor(resolver, config));
 				extractors.Add(new SettlementDataExtractor(resolver, config));

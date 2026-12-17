@@ -26,7 +26,8 @@ namespace CaptainOfData
 
 			WriteSection("transport", _protosDb.All<TransportProto>(), ExtractTransport);
 			WriteSection("vehicle", _protosDb.Filter<DrivingEntityProto>(v => !(v is ShipProto) && !(v is RocketTransporterProto)), ExtractVehicle);
-			WriteSection("train", _protosDb.All<TrainCarBaseProto>(), ExtractTrain);
+			WriteSection("train", _protosDb.Filter<TrainCarBaseProto>(c => !(c is CargoWagonProto) && !(c is TenderWagonProto)), ExtractTrain);
+			WriteSection("wagon", _protosDb.Filter<TrainCarBaseProto>(c => c is CargoWagonProto || c is TenderWagonProto), ExtractWagon);
 
 			_jsonWriter.WriteEndObject();
 		}
@@ -80,7 +81,16 @@ namespace CaptainOfData
 			{
 				_jsonSerializer.Serialize(_jsonWriter, new LocomotiveData(locomotive));
 			}
-			else if (trainCar is CargoWagonProto wagon)
+			else
+			{
+				_jsonSerializer.Serialize(_jsonWriter, new TrainData(trainCar));
+			}
+		}
+
+		private void ExtractWagon(TrainCarBaseProto trainCar)
+		{
+			ExtractImage(trainCar.Id.ToString(), trainCar.IconPath);
+			if (trainCar is CargoWagonProto wagon)
 			{
 				_jsonSerializer.Serialize(_jsonWriter, new CargoWagonData(wagon));
 			}

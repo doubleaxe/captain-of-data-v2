@@ -18,6 +18,7 @@ namespace CaptainOfData
 			_jsonWriter.WriteStartObject();
 
 			WriteSection("settlement_module", _protosDb.All<SettlementModuleProto>(), ExtractSettlementModule);
+			WriteSection("settlement_clinic", _protosDb.All<HospitalProto>(), ExtractClinic);
 			WriteSection("edict", _protosDb.All<EdictProto>(), ExtractEdict);
 			WriteSection("housing", _protosDb.All<SettlementHousingModuleProto>(), ExtractHousing);
 
@@ -39,6 +40,12 @@ namespace CaptainOfData
 		{
 			ExtractImage(module.Id.ToString(), module.IconPath);
 			_jsonSerializer.Serialize(_jsonWriter, new SettlementModuleData(module));
+		}
+
+		private void ExtractClinic(HospitalProto clinic)
+		{
+			ExtractImage(clinic.Id.ToString(), clinic.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new ClinicData(clinic));
 		}
 
 		private void ExtractEdict(EdictProto edict)

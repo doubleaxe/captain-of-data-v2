@@ -3,6 +3,7 @@ using Mafi.Collections.ImmutableCollections;
 using Mafi.Core.Buildings.Settlements;
 using Mafi.Core.Population;
 using Mafi.Core.Population.Edicts;
+using Mafi.Core.Products;
 using Mafi.Core.PropertiesDb;
 using Mafi.Core.Prototypes;
 using System.Collections.Generic;
@@ -64,6 +65,53 @@ namespace CaptainOfData.Exctractor.Mappers
 			EmissionIntensity = module.EmissionIntensity;
 			StayConnectedToLogisticsByDefault = module.StayConnectedToLogisticsByDefault;
 			AnimateOnlyWhenServicingPops = module.AnimateOnlyWhenServicingPops;
+		}
+	}
+
+	internal class MedicalSuppliesData
+	{
+		public readonly string Product;
+		public readonly Fix32 UpointsWhenProvided;
+		public readonly Percent HealthPointsWhenProvided;
+		public readonly Percent MortalityDeductionWhenProvided;
+
+		public MedicalSuppliesData(ProductProto product, MedicalSuppliesParam param)
+		{
+			Product = product.Id.ToString();
+			UpointsWhenProvided = param.GetUnityWhenProvided(Percent.Hundred).Value;
+			HealthPointsWhenProvided = param.HealthPointsWhenProvided;
+			MortalityDeductionWhenProvided = param.MortalityDeductionWhenProvided;
+		}
+	}
+
+	internal class ClinicData : MachineData
+	{
+		public readonly string PopsNeed;
+		public readonly int BuffersCount;
+		public readonly int CapacityPerBuffer;
+		public readonly Fix32 SuppliesConsumedPerHundredPopsPerMonth;
+		public readonly int? EmissionIntensity;
+		public readonly MedicalSuppliesData[] Supplies;
+
+		public ClinicData(HospitalProto clinic) : base(clinic, clinic.TierData, null)
+		{
+			PopsNeed = clinic.PopsNeed.Id.ToString();
+			ElectricityConsumed = clinic.PowerRequired.Value;
+			BuffersCount = clinic.BuffersCount;
+			CapacityPerBuffer = clinic.CapacityPerBuffer.Value;
+			SuppliesConsumedPerHundredPopsPerMonth = clinic.GetSuppliesConsumedQuantityFromPopDays(3000, Percent.Hundred).Value;
+			EmissionIntensity = clinic.EmissionIntensity;
+
+			List<MedicalSuppliesData> supplies = new List<MedicalSuppliesData>();
+			foreach (ProductProto product in clinic.SupportedProducts)
+			{
+				MedicalSuppliesParam param = product.GetParam<MedicalSuppliesParam>().ValueOrNull;
+				if (param != null)
+				{
+					supplies.Add(new MedicalSuppliesData(product, param));
+				}
+			}
+			Supplies = supplies.ToArray();
 		}
 	}
 

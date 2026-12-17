@@ -16,6 +16,7 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly string SecondaryProduct;
 		public readonly string WasteProduct;
 		public readonly Percent PollutionPercent;
+		public readonly Percent IdleFuelConsumption;
 		public readonly int Capacity;
 		public readonly int DurationTicks;
 		public readonly Fix32 Duration;
@@ -29,6 +30,7 @@ namespace CaptainOfData.Exctractor.Mappers
 			Product = tank.Product.Id.ToString();
 			WasteProduct = tank.WasteProduct.ValueOrNull?.Id.ToString();
 			PollutionPercent = tank.PollutionPercent;
+			IdleFuelConsumption = tank.IdleFuelConsumption;
 			Capacity = tank.Capacity.Value;
 			DurationTicks = tank.Duration.Ticks;
 			Duration = tank.Duration.Seconds;

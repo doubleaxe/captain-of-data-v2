@@ -4,6 +4,7 @@ using Mafi.Base.Prototypes.Machines.PowerGenerators;
 using Mafi.Core;
 using Mafi.Core.Buildings.RainwaterHarvesters;
 using Mafi.Core.Buildings.Storages;
+using Mafi.Core.Buildings.Offices;
 using Mafi.Core.Buildings.VehicleDepots;
 using Mafi.Core.Trains;
 using Mafi.Core.Buildings.Waste;
@@ -347,6 +348,40 @@ namespace CaptainOfData.Exctractor.Mappers
 			DoorOpenDurationTicks = depot.DoorOpenDuration.Ticks;
 			DoorOpenDuration = depot.DoorOpenDuration.Seconds;
 			MaxSpeedTilesPerTick = depot.MaxSpeedTilesPerTick.Value;
+		}
+	}
+
+	internal class OfficeBuildingData : MachineData
+	{
+		public readonly ProductQuantityData ConsumedPerRecipe;
+		public readonly string OutputProduct;
+		public readonly int InputBufferCapacity;
+		public readonly int OutputBufferCapacity;
+		public readonly int DurationForRecipeTicks;
+		public readonly Fix32 DurationForRecipe;
+		public readonly int MaxComputingBoostSteps;
+		public readonly int[] ComputingCostPerBoostStep;
+		public readonly Percent[] BonusPointsPerBoostStep;
+
+		public OfficeBuildingData(OfficeBuildingProto office) : base(office, office.TierData, new IRecipeForUi[] { office.Recipe })
+		{
+			ElectricityConsumed = office.ElectricityConsumed.Value;
+			ConsumedPerRecipe = new ProductQuantityData(office.ConsumedPerRecipe);
+			OutputProduct = office.OutputProduct.Id.ToString();
+			InputBufferCapacity = office.InputBufferCapacity.Value;
+			OutputBufferCapacity = office.OutputBufferCapacity.Value;
+			DurationForRecipeTicks = office.DurationForRecipe.Ticks;
+			DurationForRecipe = office.DurationForRecipe.Seconds;
+			MaxComputingBoostSteps = office.MaxComputingBoostSteps;
+
+			ComputingCostPerBoostStep = new int[office.MaxComputingBoostSteps];
+			BonusPointsPerBoostStep = new Percent[office.MaxComputingBoostSteps];
+			for (int i = 0; i < office.MaxComputingBoostSteps; i++)
+			{
+				int step = i + 1;
+				ComputingCostPerBoostStep[i] = office.GetComputingPerLevel(step).Value;
+				BonusPointsPerBoostStep[i] = office.GetBonusPointsPerBonusStep(step);
+			}
 		}
 	}
 

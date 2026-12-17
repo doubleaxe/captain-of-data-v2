@@ -1,6 +1,7 @@
 using CaptainOfData.Exctractor.Mappers;
 using Mafi;
 using Mafi.Core.Buildings.Farms;
+using Mafi.Core.Buildings.Offices;
 using Mafi.Core.Buildings.RainwaterHarvesters;
 using Mafi.Core.Buildings.ResearchLab;
 using Mafi.Core.Buildings.VehicleDepots;
@@ -32,6 +33,7 @@ namespace CaptainOfData
 			WriteSection("data_center", _protosDb.All<DataCenterProto>(), ExtractDataCenter);
 			WriteSection("vehicle_depot", _protosDb.All<VehicleDepotProto>(), ExtractVehicleDepot);
 			WriteSection("train_depot", _protosDb.All<TrainDepotProto>(), ExtractTrainDepot);
+			WriteSection("office", _protosDb.All<OfficeBuildingProto>(), ExtractOffice);
 
 			_jsonWriter.WriteEndObject();
 		}
@@ -99,6 +101,12 @@ namespace CaptainOfData
 		{
 			ExtractImage(trainDepot.Id.ToString(), trainDepot.IconPath);
 			_jsonSerializer.Serialize(_jsonWriter, new TrainDepotData(trainDepot));
+		}
+
+		private void ExtractOffice(OfficeBuildingProto office)
+		{
+			ExtractImage(office.Id.ToString(), office.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new OfficeBuildingData(office));
 		}
 	}
 }
