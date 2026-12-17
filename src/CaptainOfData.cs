@@ -53,34 +53,45 @@ namespace CaptainOfData
 			ApplicationConfig config = ApplicationConfig.FromJsonConfig(JsonConfig);
 			Log.Info("CaptainOfDataMod loaded");
 
-			List<DataExtractor> extractors = new List<DataExtractor>();
-			extractors.Add(new ProductDataExtractor(resolver, config));
-			extractors.Add(new MachineDataExtractor(resolver, config));
-			extractors.Add(new FactoryAdvancedDataExtractor(resolver, config));
-			extractors.Add(new FarmItemDataExtractor(resolver, config));
-			extractors.Add(new DatacenterItemDataExtractor(resolver, config));
-			extractors.Add(new ContractDataExtractor(resolver, config));
-			extractors.Add(new TransportDataExtractor(resolver, config));
-
-			foreach (DataExtractor extractor in extractors)
+			bool hasError = false;
+			try
 			{
-				using (extractor)
+				List<DataExtractor> extractors = new List<DataExtractor>();
+				extractors.Add(new ProductDataExtractor(resolver, config));
+				extractors.Add(new MachineDataExtractor(resolver, config));
+				extractors.Add(new FactoryAdvancedDataExtractor(resolver, config));
+				extractors.Add(new FarmItemDataExtractor(resolver, config));
+				extractors.Add(new DatacenterItemDataExtractor(resolver, config));
+				extractors.Add(new ContractDataExtractor(resolver, config));
+				extractors.Add(new TransportDataExtractor(resolver, config));
+				extractors.Add(new SettlementDataExtractor(resolver, config));
+
+				foreach (DataExtractor extractor in extractors)
 				{
-					try
+					using (extractor)
 					{
-						extractor.ExtractData();
-					}
-					catch (Exception e)
-					{
-						Log.Error($"{extractor.GetType().Name}: {e.Message}\n{e.StackTrace}");
+						try
+						{
+							extractor.ExtractData();
+						}
+						catch (Exception e)
+						{
+							hasError = true;
+							Log.Error($"{extractor.GetType().Name}: {e.Message}\n{e.StackTrace}");
+						}
 					}
 				}
+			}
+			catch (Exception e)
+			{
+				hasError = true;
+				Log.Error($"CaptainOfData export: {e.Message}\n{e.StackTrace}");
 			}
 
 			try
 			{
 				UiRoot uiRoot = resolver.Resolve<UiRoot>();
-				uiRoot.Schedule.Execute(() => new ExportDoneDialog().Open(uiRoot));
+				uiRoot.Schedule.Execute(() => new ExportDoneDialog(hasError).Open(uiRoot));
 			}
 			catch (Exception e)
 			{

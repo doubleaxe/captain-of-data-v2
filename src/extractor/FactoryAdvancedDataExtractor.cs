@@ -3,6 +3,8 @@ using Mafi;
 using Mafi.Core.Buildings.Farms;
 using Mafi.Core.Buildings.RainwaterHarvesters;
 using Mafi.Core.Buildings.ResearchLab;
+using Mafi.Core.Buildings.VehicleDepots;
+using Mafi.Core.Trains;
 using Mafi.Core.Buildings.Waste;
 using Mafi.Core.Factory.Datacenters;
 using Mafi.Core.Factory.NuclearReactors;
@@ -28,6 +30,8 @@ namespace CaptainOfData
 			WriteSection("waste_sorting_plant", _protosDb.All<WasteSortingPlantProto>(), ExtractWasteSortingPlant);
 			WriteSection("rainwater_harvester", _protosDb.All<RainwaterHarvesterProto>(), ExtractRainwaterHarvester);
 			WriteSection("data_center", _protosDb.All<DataCenterProto>(), ExtractDataCenter);
+			WriteSection("vehicle_depot", _protosDb.All<VehicleDepotProto>(), ExtractVehicleDepot);
+			WriteSection("train_depot", _protosDb.All<TrainDepotProto>(), ExtractTrainDepot);
 
 			_jsonWriter.WriteEndObject();
 		}
@@ -83,6 +87,18 @@ namespace CaptainOfData
 		{
 			ExtractImage(dataCenter.Id.ToString(), dataCenter.IconPath);
 			_jsonSerializer.Serialize(_jsonWriter, new DataCenterData(dataCenter));
+		}
+
+		private void ExtractVehicleDepot(VehicleDepotProto vehicleDepot)
+		{
+			ExtractImage(vehicleDepot.Id.ToString(), vehicleDepot.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new VehicleDepotData(vehicleDepot));
+		}
+
+		private void ExtractTrainDepot(TrainDepotProto trainDepot)
+		{
+			ExtractImage(trainDepot.Id.ToString(), trainDepot.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new TrainDepotData(trainDepot));
 		}
 	}
 }

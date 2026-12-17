@@ -2,6 +2,7 @@ using CaptainOfData.Exctractor.Mappers;
 using Mafi;
 using Mafi.Base.Prototypes.Machines;
 using Mafi.Base.Prototypes.Machines.PowerGenerators;
+using Mafi.Core.Buildings.Storages;
 using Mafi.Core.Factory.Machines;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,7 @@ namespace CaptainOfData
 			ExtractAll(_protosDb.All<MechPowerGeneratorFromProductProto>(), ExtractMechPowerGenerator);
 			ExtractAll(_protosDb.All<SolarElectricityGeneratorProto>(), ExtractSolarGenerator);
 			ExtractAll(_protosDb.All<FlyWheelEntityProto>(), ExtractFlywheel);
+			ExtractAll(_protosDb.All<NuclearWasteStorageProto>(), ExtractNuclearWasteStorage);
 
 			_jsonWriter.WriteEndArray();
 			_jsonWriter.WriteEndObject();
@@ -73,6 +75,12 @@ namespace CaptainOfData
 		{
 			ExtractImage(generator.Id.ToString(), generator.IconPath);
 			_jsonSerializer.Serialize(_jsonWriter, new MachineData(generator));
+		}
+
+		private void ExtractNuclearWasteStorage(NuclearWasteStorageProto storage)
+		{
+			ExtractImage(storage.Id.ToString(), storage.IconPath);
+			_jsonSerializer.Serialize(_jsonWriter, new MachineData(storage));
 		}
 	}
 }

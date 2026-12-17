@@ -3,6 +3,9 @@ using Mafi.Base.Prototypes.Machines;
 using Mafi.Base.Prototypes.Machines.PowerGenerators;
 using Mafi.Core;
 using Mafi.Core.Buildings.RainwaterHarvesters;
+using Mafi.Core.Buildings.Storages;
+using Mafi.Core.Buildings.VehicleDepots;
+using Mafi.Core.Trains;
 using Mafi.Core.Buildings.Waste;
 using Mafi.Core.Entities.Static.Layout;
 using Mafi.Core.Factory.Datacenters;
@@ -120,6 +123,10 @@ namespace CaptainOfData.Exctractor.Mappers
 		}
 
 		public MachineData(FlyWheelEntityProto generator) : this(generator, generator.TierData, null)
+		{
+		}
+
+		public MachineData(NuclearWasteStorageProto storage) : this(storage, storage.TierData, storage.Recipes.AsEnumerable())
 		{
 		}
 
@@ -280,7 +287,72 @@ namespace CaptainOfData.Exctractor.Mappers
 		}
 	}
 
+	internal class RelativeTilePositionData
+	{
+		public readonly Fix32 X;
+		public readonly Fix32 Y;
+
+		public RelativeTilePositionData(RelTile2f position)
+		{
+			X = position.X;
+			Y = position.Y;
+		}
+	}
+
+	internal class VehicleDepotData : MachineData
+	{
+		public readonly int SpawnIntervalTicks;
+		public readonly Fix32 SpawnInterval;
+		public readonly int DoorOpenDurationTicks;
+		public readonly Fix32 DoorOpenDuration;
+		public readonly RelativeTilePositionData SpawnPosition;
+		public readonly RelativeTilePositionData SpawnDriveTargetPosition;
+		public readonly Fix32 SpawnDirection;
+		public readonly RelativeTilePositionData DespawnPosition;
+		public readonly RelativeTilePositionData DespawnDriveTargetPosition;
+		public readonly string[] BuildableEntities;
+
+		public VehicleDepotData(VehicleDepotProto depot) : base(depot, depot.TierData, new IRecipeForUi[0])
+		{
+			ElectricityConsumed = depot.ElectricityConsumed.Value;
+			ComputingConsumed = depot.ComputingConsumed.Value;
+			SpawnIntervalTicks = depot.SpawnInterval.Ticks;
+			SpawnInterval = depot.SpawnInterval.Seconds;
+			DoorOpenDurationTicks = depot.DoorOpenDuration.Ticks;
+			DoorOpenDuration = depot.DoorOpenDuration.Seconds;
+			SpawnPosition = new RelativeTilePositionData(depot.SpawnPosition);
+			SpawnDriveTargetPosition = new RelativeTilePositionData(depot.SpawnDriveTargetPosition);
+			SpawnDirection = depot.SpawnDirection.Degrees;
+			DespawnPosition = new RelativeTilePositionData(depot.DespawnPosition);
+			DespawnDriveTargetPosition = new RelativeTilePositionData(depot.DespawnDriveTargetPosition);
+			BuildableEntities = depot.BuildableEntities.AsEnumerable().Select(e => e.Id.ToString()).ToArray();
+		}
+	}
+
+	internal class TrainDepotData : MachineData
+	{
+		public readonly int MaxStoredOfEachCarType;
+		public readonly int NumServiceLanes;
+		public readonly int TrainLengthLimit;
+		public readonly int DoorOpenDurationTicks;
+		public readonly Fix32 DoorOpenDuration;
+		public readonly Fix32 MaxSpeedTilesPerTick;
+
+		public TrainDepotData(TrainDepotProto depot) : base(depot, depot.TierData, new IRecipeForUi[0])
+		{
+			ElectricityConsumed = depot.ElectricityConsumed.Value;
+			MaxStoredOfEachCarType = depot.MaxStoredOfEachCarType;
+			NumServiceLanes = depot.NumServiceLanes;
+			TrainLengthLimit = depot.TrainLengthLimit.Value;
+			DoorOpenDurationTicks = depot.DoorOpenDuration.Ticks;
+			DoorOpenDuration = depot.DoorOpenDuration.Seconds;
+			MaxSpeedTilesPerTick = depot.MaxSpeedTilesPerTick.Value;
+		}
+	}
+
 	internal class ServerRackData
+
+
 	{
 		public readonly string Id;
 		public readonly Proto.Str Name;
