@@ -12,6 +12,7 @@ namespace CaptainOfData.Exctractor.Mappers
 {
 	internal class FuelTankData
 	{
+		public readonly string Id;
 		public readonly string Product;
 		public readonly string SecondaryProduct;
 		public readonly string WasteProduct;
@@ -27,6 +28,7 @@ namespace CaptainOfData.Exctractor.Mappers
 
 		public FuelTankData(FuelTankProto tank)
 		{
+			Id = tank.Id.ToString();
 			Product = tank.Product.Id.ToString();
 			WasteProduct = tank.WasteProduct.ValueOrNull?.Id.ToString();
 			PollutionPercent = tank.PollutionPercent;

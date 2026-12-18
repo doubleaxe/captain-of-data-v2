@@ -2,11 +2,10 @@ using Mafi;
 using Mafi.Base.Prototypes.Machines;
 using Mafi.Base.Prototypes.Machines.PowerGenerators;
 using Mafi.Core;
+using Mafi.Core.Buildings.Offices;
 using Mafi.Core.Buildings.RainwaterHarvesters;
 using Mafi.Core.Buildings.Storages;
-using Mafi.Core.Buildings.Offices;
 using Mafi.Core.Buildings.VehicleDepots;
-using Mafi.Core.Trains;
 using Mafi.Core.Buildings.Waste;
 using Mafi.Core.Entities.Static.Layout;
 using Mafi.Core.Factory.Datacenters;
@@ -15,6 +14,7 @@ using Mafi.Core.Factory.NuclearReactors;
 using Mafi.Core.Factory.Recipes;
 using Mafi.Core.Maintenance;
 using Mafi.Core.Prototypes;
+using Mafi.Core.Trains;
 using System.Collections.Generic;
 using System.Linq;
 using static Mafi.Core.Factory.NuclearReactors.NuclearReactorProto;
@@ -96,6 +96,7 @@ namespace CaptainOfData.Exctractor.Mappers
 		public int ComputingGenerated = 0;
 		public readonly string PrevTier;
 		public readonly string NextTier;
+		public readonly string[] Categories = new string[0];
 		public readonly RecipeData[] Recipes = new RecipeData[0];
 
 		public MachineData(MachineProto machine) : this(machine, machine.TierData, machine.RecipesForUi.AsEnumerable())
@@ -141,6 +142,7 @@ namespace CaptainOfData.Exctractor.Mappers
 
 			PrevTier = tierData?.PreviousTierIndirect.ValueOrNull?.Id.Value;
 			NextTier = tierData?.NextTierIndirect.ValueOrNull?.Id.Value;
+			Categories = machine.Graphics.Categories.Select(c => c.CategoryProto.Id.ToString()).ToArray();
 
 			if (machineRecipes != null)
 			{
@@ -274,8 +276,6 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly string CoolantIn;
 		public readonly string CoolantOut;
 		public readonly int CoolantCapacity;
-		public readonly string CoolantInPorts;
-		public readonly string CoolantOutPorts;
 
 		public DataCenterData(DataCenterProto machine) : base(machine, null, new IRecipeForUi[] { machine.Recipe })
 		{
@@ -283,8 +283,6 @@ namespace CaptainOfData.Exctractor.Mappers
 			CoolantIn = machine.CoolantIn.Id.ToString();
 			CoolantOut = machine.CoolantOut.Id.ToString();
 			CoolantCapacity = machine.CoolantCapacity.Value;
-			CoolantInPorts = new string(machine.CoolantInPorts.AsEnumerable().ToArray());
-			CoolantOutPorts = new string(machine.CoolantOutPorts.AsEnumerable().ToArray());
 		}
 	}
 

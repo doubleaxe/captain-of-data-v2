@@ -4,8 +4,6 @@ using Mafi.Core.Buildings.Farms;
 using Mafi.Core.Factory.Recipes;
 using Mafi.Core.Products;
 using Mafi.Core.Prototypes;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace CaptainOfData.Exctractor.Mappers
 {
@@ -96,7 +94,6 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly string Animal;
 		public readonly int AnimalsCapacity;
 		public readonly string Carcass;
-		public readonly string CarcassOutputPortName;
 		public readonly Fix32 AnimalsBornPer100AnimalsPerMonth;
 		public readonly Fix32 CarcassMultiplier;
 		public readonly PartialProductQuantityData FoodPerAnimalPerMonth;
@@ -112,7 +109,6 @@ namespace CaptainOfData.Exctractor.Mappers
 			Animal = farm.Animal.Id.ToString();
 			AnimalsCapacity = farm.AnimalsCapacity;
 			Carcass = farm.CarcassProto.Id.ToString();
-			CarcassOutputPortName = farm.CarcassOutpotPortName.ToString();
 			AnimalsBornPer100AnimalsPerMonth = farm.AnimalsBornPer100AnimalsPerMonth;
 			CarcassMultiplier = farm.CarcassMultiplier;
 			FoodPerAnimalPerMonth = new PartialProductQuantityData(farm.FoodPerAnimalPerMonth);

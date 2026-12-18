@@ -14,6 +14,7 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly ProductQuantityFloatData MaintenanceCost;
 		public readonly string PrevTier;
 		public readonly string NextTier;
+		public readonly string[] Categories = new string[0];
 		public readonly int ConstructionDurationTicks;
 		public readonly Fix32 ConstructionDuration;
 		public readonly int MaxQuantityPerTransportedProduct;
@@ -23,20 +24,10 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly int ThroughputPer60;
 		public readonly int ProductSpacingWaypoints;
 		public readonly Fix32 ProductSpacing;
-		public readonly int ZStepLength;
 		public readonly bool CanGoUpDown;
-		public readonly bool NeedsPillars;
-		public readonly bool NeedsPillarsAtGround;
-		public readonly int MaxPillarSupportRadius;
 		public readonly bool CanBeBuried;
-		public readonly string PortsShape;
 		public readonly int BaseElectricityCost;
-		public readonly Percent CornersSharpnessPercent;
 		public readonly bool AllowMixedProducts;
-		public readonly bool IsBuildable;
-		public readonly Fix32 SurfaceRelativeHeight;
-		public readonly bool ExtendsIntoConnectedEntities;
-		public readonly string TileSurfaceWhenOnGround;
 
 		public TransportData(TransportProto machine)
 		{
@@ -47,6 +38,7 @@ namespace CaptainOfData.Exctractor.Mappers
 			MaintenanceCost = new ProductQuantityFloatData(machine.Costs.Maintenance);
 			PrevTier = machine.TierData.PreviousTierIndirect.ValueOrNull?.Id.Value;
 			NextTier = machine.TierData.NextTierIndirect.ValueOrNull?.Id.Value;
+			Categories = machine.Graphics.Categories.Select(c => c.CategoryProto.Id.ToString()).ToArray();
 			ConstructionDurationTicks = machine.ConstructionDurationPerProduct.Ticks;
 			ConstructionDuration = machine.ConstructionDurationPerProduct.Seconds;
 			MaxQuantityPerTransportedProduct = machine.MaxQuantityPerTransportedProduct.Value;
@@ -56,20 +48,10 @@ namespace CaptainOfData.Exctractor.Mappers
 			ThroughputPer60 = machine.ThroughputPer60.Value;
 			ProductSpacingWaypoints = machine.ProductSpacingWaypoints;
 			ProductSpacing = machine.ProductSpacing.Value;
-			ZStepLength = machine.ZStepLength.Value;
 			CanGoUpDown = machine.CanGoUpDown;
-			NeedsPillars = machine.NeedsPillars;
-			NeedsPillarsAtGround = machine.NeedsPillarsAtGround;
-			MaxPillarSupportRadius = machine.MaxPillarSupportRadius.Value;
 			CanBeBuried = machine.CanBeBuried;
-			PortsShape = machine.PortsShape.Id.ToString();
 			BaseElectricityCost = machine.BaseElectricityCost.Value;
-			CornersSharpnessPercent = machine.CornersSharpnessPercent;
 			AllowMixedProducts = machine.AllowMixedProducts;
-			IsBuildable = machine.IsBuildable;
-			SurfaceRelativeHeight = machine.SurfaceRelativeHeight.Value;
-			ExtendsIntoConnectedEntities = machine.ExtendsIntoConnectedEntities;
-			TileSurfaceWhenOnGround = machine.TileSurfaceWhenOnGround.ValueOrNull?.Id.ToString();
 		}
 	}
 }

@@ -64,6 +64,7 @@ namespace CaptainOfData
 				extractors.Add(new ContractDataExtractor(resolver, config));
 				extractors.Add(new TransportDataExtractor(resolver, config));
 				extractors.Add(new SettlementDataExtractor(resolver, config));
+				extractors.Add(new CategoryDataExtractor(resolver, config));
 
 				foreach (DataExtractor extractor in extractors)
 				{
