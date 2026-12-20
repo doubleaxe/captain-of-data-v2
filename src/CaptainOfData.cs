@@ -57,6 +57,7 @@ namespace CaptainOfData
 			try
 			{
 				List<DataExtractor> extractors = new List<DataExtractor>();
+				extractors.Add(new VersionDataExtractor(resolver, config));
 				extractors.Add(new ProductDataExtractor(resolver, config));
 				extractors.Add(new MachineDataExtractor(resolver, config));
 				extractors.Add(new FactoryAdvancedDataExtractor(resolver, config));
