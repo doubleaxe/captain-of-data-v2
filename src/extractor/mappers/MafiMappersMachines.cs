@@ -57,24 +57,43 @@ namespace CaptainOfData.Exctractor.Mappers
 		public readonly Proto.Str Name;
 		public readonly int DurationTicks;
 		public readonly Fix32 Duration;
+		public readonly Percent PowerMultiplier;
 		public readonly ProductQuantityData[] Inputs = new ProductQuantityData[0];
 		public readonly ProductQuantityData[] Outputs = new ProductQuantityData[0];
+		public readonly ProductQuantityData[] InvisibleInputs;
+		public readonly ProductQuantityData[] InvisibleOutputs;
+		public readonly ProductQuantityData RecyclablesOutput;
 
 		public RecipeData(IRecipeForUi recipe, Proto.Str fallbackName)
 		{
 			Id = recipe.Id.ToString();
-			if (recipe is RecipeProto)
+
+			RecipeProto recipeProto = recipe.SourceRecipe.ValueOrNull;
+			if ((recipeProto == null) && (recipe is RecipeProto))
 			{
-				Name = ((RecipeProto)recipe).Strings;
+				recipeProto = (RecipeProto)recipe;
 			}
-			else if (recipe.SourceRecipe.ValueOrNull != null)
+
+			if (recipeProto == null)
 			{
-				Name = recipe.SourceRecipe.ValueOrNull.Strings;
+				Name = fallbackName;
+				PowerMultiplier = Percent.Hundred;
 			}
 			else
 			{
-				Name = fallbackName;
+				Name = recipeProto.Strings;
+				PowerMultiplier = recipeProto.PowerMultiplier;
+				InvisibleInputs = recipeProto.AllInputs.Filter(x => x.HideInUi).ToLyst(p => new ProductQuantityData(p)).ToArray();
+				InvisibleOutputs = recipeProto.AllOutputs.Filter(x => x.HideInUi).ToLyst(p => new ProductQuantityData(p)).ToArray();
+				if (InvisibleInputs.Length == 0) InvisibleInputs = null;
+				if (InvisibleOutputs.Length == 0) InvisibleOutputs = null;
+
+				if (recipeProto.RecyclablesOutput.HasValue)
+				{
+					RecyclablesOutput = new ProductQuantityData(recipeProto.RecyclablesOutput.ValueOrNull);
+				}
 			}
+
 			DurationTicks = recipe.Duration.Ticks;
 			Duration = recipe.Duration.Seconds;
 
@@ -286,29 +305,12 @@ namespace CaptainOfData.Exctractor.Mappers
 		}
 	}
 
-	internal class RelativeTilePositionData
-	{
-		public readonly Fix32 X;
-		public readonly Fix32 Y;
-
-		public RelativeTilePositionData(RelTile2f position)
-		{
-			X = position.X;
-			Y = position.Y;
-		}
-	}
-
 	internal class VehicleDepotData : MachineData
 	{
 		public readonly int SpawnIntervalTicks;
 		public readonly Fix32 SpawnInterval;
 		public readonly int DoorOpenDurationTicks;
 		public readonly Fix32 DoorOpenDuration;
-		public readonly RelativeTilePositionData SpawnPosition;
-		public readonly RelativeTilePositionData SpawnDriveTargetPosition;
-		public readonly Fix32 SpawnDirection;
-		public readonly RelativeTilePositionData DespawnPosition;
-		public readonly RelativeTilePositionData DespawnDriveTargetPosition;
 		public readonly string[] BuildableEntities;
 
 		public VehicleDepotData(VehicleDepotProto depot) : base(depot, depot.TierData, new IRecipeForUi[0])
@@ -319,11 +321,6 @@ namespace CaptainOfData.Exctractor.Mappers
 			SpawnInterval = depot.SpawnInterval.Seconds;
 			DoorOpenDurationTicks = depot.DoorOpenDuration.Ticks;
 			DoorOpenDuration = depot.DoorOpenDuration.Seconds;
-			SpawnPosition = new RelativeTilePositionData(depot.SpawnPosition);
-			SpawnDriveTargetPosition = new RelativeTilePositionData(depot.SpawnDriveTargetPosition);
-			SpawnDirection = depot.SpawnDirection.Degrees;
-			DespawnPosition = new RelativeTilePositionData(depot.DespawnPosition);
-			DespawnDriveTargetPosition = new RelativeTilePositionData(depot.DespawnDriveTargetPosition);
 			BuildableEntities = depot.BuildableEntities.AsEnumerable().Select(e => e.Id.ToString()).ToArray();
 		}
 	}
